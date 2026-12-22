@@ -5,27 +5,30 @@ stages {
 
     stage('Checkout') {
         steps {
-            echo 'Checking source code...'
             checkout scm
         }
     }
 
-    stage('Build') {
+    stage('Build Docker Image') {
         steps {
-            echo 'Building application...'
-            sh 'echo Build successful'
+            sh 'sudo docker build -t devops-webapp:latest .'
         }
     }
 
-    stage('Docker Check') {
+    stage('Deploy Container') {
         steps {
-            sh 'docker --version'
+            sh '''
+            sudo docker stop devops-webapp || true
+            sudo docker rm devops-webapp || true
+            sudo docker run -d --name devops-webapp -p 80:80 devops-webapp:latest
+            '''
         }
     }
 
-    stage('Deployment') {
+    stage('Verify Deployment') {
         steps {
-            echo 'CI/CD pipeline completed successfully!'
+            sh 'sudo docker ps'
+            sh 'curl -I http://localhost'
         }
     }
 }
