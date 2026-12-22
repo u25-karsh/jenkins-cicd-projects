@@ -11,23 +11,23 @@ stages {
 
     stage('Build Docker Image') {
         steps {
-            sh 'sudo docker build -t devops-webapp:latest .'
+            sh 'docker build -t devops-webapp:latest .'
         }
     }
 
     stage('Deploy Container') {
         steps {
             sh '''
-            sudo docker stop devops-webapp || true
-            sudo docker rm devops-webapp || true
-            sudo docker run -d --name devops-webapp -p 80:80 devops-webapp:latest
+            docker stop devops-webapp || true
+            docker rm devops-webapp || true
+            docker run -d --name devops-webapp -p 80:80 devops-webapp:latest
             '''
         }
     }
 
     stage('Verify Deployment') {
         steps {
-            sh 'sudo docker ps'
+            sh 'docker ps'
             sh 'curl -I http://localhost'
         }
     }
